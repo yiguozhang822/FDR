@@ -44,20 +44,14 @@ account directly, they just talk to the helper, and it makes the edit.
   use.
 - **`wrangler.toml`**, settings for where this specific project's helper
   lives and how strict it should be about who's allowed to submit.
-- **`SETUP.md`**, step by step instructions for the actual account setup.
-  This part still needs a real person clicking through a couple of
-  dashboards once, nothing here can do that for you.
 - **`CLAUDE.md` / `AGENTS.md`**, notes written for an AI, not for you, so
   it can build a new version of this correctly without breaking the parts
   that make it actually work.
-- **`PROMPT-TEMPLATE.md`**, a form for you to fill out describing your
-  own app idea in plain language.
 
 # Where to start
 
-1. Fill in `PROMPT-TEMPLATE.md` with your idea.
-2. Hand it, along with this whole project folder, to an AI to build your
-   specific version.
-3. Follow `SETUP.md` to actually put it online. This is the one part that
-   needs you personally, it involves creating accounts only you can
-   authorize.
+Open the portal site (`index.html` in this folder) and follow its three
+numbered steps: describe your app and hand it to an AI, put the AI's
+output on GitHub, then deploy the helper to Cloudflare. Steps 2 and 3 are
+the parts that need you personally, they involve creating accounts only
+you can authorize.

@@ -30,168 +30,197 @@
   <section>
     <h2>How to use this</h2>
     <p class="section-sub">Three steps, start to finish.</p>
+
     <ol class="steps">
       <li>
         <div>
-          <strong>Describe your app.</strong>
-          <p>Fill in the form below.</p>
+          <strong>Describe your app, then hand it to an AI.</strong>
+
+          <form id="briefForm" onsubmit="return false;">
+            <label for="appName">App name</label>
+            <input type="text" id="appName" placeholder="e.g. Dorm Laundry Tracker">
+
+            <label for="appDesc">What does it do, in one sentence?</label>
+            <input type="text" id="appDesc" placeholder="e.g. shows which washers and dryers are free right now">
+
+            <label for="tracks">What information does it track?</label>
+            <textarea id="tracks" placeholder="e.g. each entry has a name and a short message"></textarea>
+
+            <fieldset>
+              <legend>How does the data change?</legend>
+              <label class="radio-row">
+                <input type="radio" name="dataChange" value="New entries get added over time and old ones stay, a list that grows (like a guestbook or a leaderboard).">
+                <span>New entries get added over time and old ones stay, a list that grows. Like a guestbook or a leaderboard.</span>
+              </label>
+              <label class="radio-row">
+                <input type="radio" name="dataChange" value="A fixed set of things change status over time, existing entries get updated, nothing new gets added (like a status board or tracker).">
+                <span>A fixed set of things change status over time, existing entries get updated. Like a status board or tracker.</span>
+              </label>
+            </fieldset>
+
+            <label for="submitters">Who can submit new entries or changes?</label>
+            <input type="text" id="submitters" placeholder="e.g. anyone visiting the page">
+
+            <fieldset>
+              <legend>Who should be able to see and use this?</legend>
+              <label class="radio-row">
+                <input type="radio" name="audience" value="public">
+                <span>Anyone on the internet who finds the link.</span>
+              </label>
+              <label class="radio-row">
+                <input type="radio" name="audience" value="private">
+                <span>Only people I share the link and a code with directly.</span>
+              </label>
+            </fieldset>
+            <div id="groupSizeWrap" style="display:none;">
+              <label for="groupSize">Roughly how many people?</label>
+              <input type="text" id="groupSize" placeholder="e.g. 25">
+            </div>
+
+            <label for="limits" class="optional">Any limits or rules?</label>
+            <textarea id="limits" placeholder="e.g. max length on a message, old entries should disappear after a while"></textarea>
+
+            <label for="look" class="optional">What should it look like?</label>
+            <textarea id="look" placeholder="describe the vibe, or leave blank to keep it simple"></textarea>
+
+            <button type="button" class="btn-primary" onclick="generateBrief()">Generate my description</button>
+          </form>
+
+          <div id="outputSection">
+            <label for="briefOutput">Ready to copy or download</label>
+            <textarea id="briefOutput" readonly></textarea>
+            <div class="output-actions">
+              <button type="button" class="btn-secondary" onclick="copyBrief()">Copy to clipboard</button>
+              <button type="button" class="btn-secondary" onclick="downloadBrief()">Download as text file</button>
+              <span class="copy-confirm" id="copyConfirm">Copied.</span>
+            </div>
+          </div>
+
+          <p>Give an AI your description above, plus these files. It reads <code>CLAUDE.md</code> to see what's safe to change, then hands you back customized versions of <code>index.html</code>, <code>data.json</code>, <code>worker.js</code>, and <code>wrangler.toml</code>, built for your specific app. Keep those four files, you'll need them in the next two steps.</p>
+
+          <div class="file-group">
+            <div class="file-row">
+              <div class="file-meta">
+                <div class="file-top"><span class="filename">index.html</span></div>
+                <p class="file-desc">Starting point the AI will customize into your site.</p>
+              </div>
+              <a class="btn-download" href="template-index.html" download="index.html">Download</a>
+            </div>
+            <div class="file-row">
+              <div class="file-meta">
+                <div class="file-top"><span class="filename">data.json</span></div>
+                <p class="file-desc">Starting point, the AI adapts its shape to your data.</p>
+              </div>
+              <a class="btn-download" href="data.json" download="data.json">Download</a>
+            </div>
+            <div class="file-row">
+              <div class="file-meta">
+                <div class="file-top"><span class="filename">worker.js</span></div>
+                <p class="file-desc">Starting point, the AI adapts its logic to your data shape.</p>
+              </div>
+              <a class="btn-download" href="worker.js" download="worker.js">Download</a>
+            </div>
+            <div class="file-row">
+              <div class="file-meta">
+                <div class="file-top"><span class="filename">wrangler.toml</span></div>
+                <p class="file-desc">Starting point, the AI helps you pick AUTH_MODE.</p>
+              </div>
+              <a class="btn-download" href="wrangler.toml" download="wrangler.toml">Download</a>
+            </div>
+            <div class="file-row">
+              <div class="file-meta">
+                <div class="file-top"><span class="filename">CLAUDE.md</span></div>
+                <p class="file-desc">Read automatically by Claude Code, explains what's safe to change.</p>
+              </div>
+              <a class="btn-download" href="CLAUDE.md" download="CLAUDE.md">Download</a>
+            </div>
+            <div class="file-row">
+              <div class="file-meta">
+                <div class="file-top"><span class="filename">AGENTS.md</span></div>
+                <p class="file-desc">Same content, the convention other AI tools look for.</p>
+              </div>
+              <a class="btn-download" href="AGENTS.md" download="AGENTS.md">Download</a>
+            </div>
+          </div>
         </div>
       </li>
+
       <li>
         <div>
-          <strong>Hand it to an AI.</strong>
-          <p>Give your description and the downloaded files to Claude Code, or paste them into a chat.</p>
+          <strong>Put it on GitHub.</strong>
+          <p>Once the AI hands back your customized <code>index.html</code> and <code>data.json</code>, here's where they go. These aren't new downloads, they're the AI's output from Step 1.</p>
+
+          <ol class="steps">
+            <li>
+              <div>
+                <p>Create a repository on GitHub, or use one you already have.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <p>Commit your customized <code>index.html</code> and <code>data.json</code> to the repo root.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <p>Settings &gt; Pages &gt; Source &gt; Deploy from branch &gt; <code>main</code> &gt; <code>/ (root)</code> &gt; Save. Your site goes live at a <code>github.io</code> address within about a minute.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <p>While you're on GitHub, create the access token the Worker needs in Step 3: Settings &gt; Developer settings &gt; Personal access tokens &gt; Fine-grained tokens &gt; Generate new token. Repository access: only this one repo. Permissions: Contents, Read and write. Copy it now, GitHub only shows it once. Scoping it to one repo means a leak can only ever touch this project, not your whole account.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </li>
+
       <li>
         <div>
-          <strong>Publish it.</strong>
-          <p>Follow the setup guide to create the accounts this needs and put it online.</p>
+          <strong>Deploy the broker to Cloudflare.</strong>
+          <p>Same idea, your customized <code>worker.js</code> and <code>wrangler.toml</code> from Step 1, not new downloads.</p>
+
+          <ol class="steps">
+            <li>
+              <div>
+                <p>Open your customized <code>wrangler.toml</code>, confirm <code>AUTH_MODE</code> matches what you described in Step 1 (<code>passphrase</code> for a small trusted group, <code>turnstile</code> for a genuinely public site). If turnstile, create a free site at dash.cloudflare.com &gt; Turnstile &gt; Add site, using your GitHub Pages domain, keep both keys it gives you.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <p>Install Wrangler and log in:</p>
+                <pre>npm install -g wrangler
+wrangler login</pre>
+              </div>
+            </li>
+            <li>
+              <div>
+                <p>Fill in the rest of <code>wrangler.toml</code>'s <code>[vars]</code> (GitHub username, repo, branch, your Pages URL). Then set secrets, only the ones your mode needs:</p>
+                <pre>wrangler secret put GITHUB_TOKEN</pre>
+                <p>plus <code>SHARED_PASSPHRASE</code> or <code>TURNSTILE_SECRET</code> depending on <code>AUTH_MODE</code>.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <p>Deploy:</p>
+                <pre>wrangler deploy</pre>
+                <p>This prints a URL like <code>https://site-broker.your-subdomain.workers.dev</code>.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <p>Go back to your GitHub repo, open <code>index.html</code>, paste that URL into the <code>WORKER_URL</code> constant (and your Turnstile site key too, if using turnstile mode), commit again. This is the one piece that couldn't be filled in back in Step 1, it doesn't exist until after this deploy.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <p>Test it: visit your Pages URL, submit an entry, check your repo's commit history for a new commit within a few seconds.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </li>
     </ol>
-  </section>
-
-  <section>
-    <h2>Describe your app</h2>
-    <p class="section-sub">Answer a few questions, get back a description ready to hand to an AI.</p>
-
-    <form id="briefForm" onsubmit="return false;">
-      <label for="appName">App name</label>
-      <input type="text" id="appName" placeholder="e.g. Dorm Laundry Tracker">
-
-      <label for="appDesc">What does it do, in one sentence?</label>
-      <input type="text" id="appDesc" placeholder="e.g. shows which washers and dryers are free right now">
-
-      <label for="tracks">What information does it track?</label>
-      <textarea id="tracks" placeholder="e.g. each entry has a name and a short message"></textarea>
-
-      <fieldset>
-        <legend>How does the data change?</legend>
-        <label class="radio-row">
-          <input type="radio" name="dataChange" value="New entries get added over time and old ones stay, a list that grows (like a guestbook or a leaderboard).">
-          <span>New entries get added over time and old ones stay, a list that grows. Like a guestbook or a leaderboard.</span>
-        </label>
-        <label class="radio-row">
-          <input type="radio" name="dataChange" value="A fixed set of things change status over time, existing entries get updated, nothing new gets added (like a status board or tracker).">
-          <span>A fixed set of things change status over time, existing entries get updated. Like a status board or tracker.</span>
-        </label>
-      </fieldset>
-
-      <label for="submitters">Who can submit new entries or changes?</label>
-      <input type="text" id="submitters" placeholder="e.g. anyone visiting the page">
-
-      <fieldset>
-        <legend>Who should be able to see and use this?</legend>
-        <label class="radio-row">
-          <input type="radio" name="audience" value="public">
-          <span>Anyone on the internet who finds the link.</span>
-        </label>
-        <label class="radio-row">
-          <input type="radio" name="audience" value="private">
-          <span>Only people I share the link and a code with directly.</span>
-        </label>
-      </fieldset>
-      <div id="groupSizeWrap" style="display:none;">
-        <label for="groupSize">Roughly how many people?</label>
-        <input type="text" id="groupSize" placeholder="e.g. 25">
-      </div>
-
-      <label for="limits" class="optional">Any limits or rules?</label>
-      <textarea id="limits" placeholder="e.g. max length on a message, old entries should disappear after a while"></textarea>
-
-      <label for="look" class="optional">What should it look like?</label>
-      <textarea id="look" placeholder="describe the vibe, or leave blank to keep it simple"></textarea>
-
-      <button type="button" class="btn-primary" onclick="generateBrief()">Generate my description</button>
-    </form>
-
-    <div id="outputSection">
-      <label for="briefOutput">Ready to copy or download</label>
-      <textarea id="briefOutput" readonly></textarea>
-      <div class="output-actions">
-        <button type="button" class="btn-secondary" onclick="copyBrief()">Copy to clipboard</button>
-        <button type="button" class="btn-secondary" onclick="downloadBrief()">Download as text file</button>
-        <span class="copy-confirm" id="copyConfirm">Copied.</span>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Get the files</h2>
-    <p class="section-sub">Grouped by where each one ends up. Download the whole set and keep them in one folder.</p>
-
-    <div class="file-group">
-      <div class="file-group-label">For your GitHub repo</div>
-      <div class="file-row">
-        <div class="file-meta">
-          <div class="file-top"><span class="tag tag-github">GitHub</span><span class="filename">index.html</span></div>
-          <p class="file-desc">The public page visitors see and use.</p>
-        </div>
-        <a class="btn-download" href="template-index.html" download="index.html">Download</a>
-      </div>
-      <div class="file-row">
-        <div class="file-meta">
-          <div class="file-top"><span class="tag tag-github">GitHub</span><span class="filename">data.json</span></div>
-          <p class="file-desc">Where the actual data lives, starts empty.</p>
-        </div>
-        <a class="btn-download" href="data.json" download="data.json">Download</a>
-      </div>
-    </div>
-
-    <div class="file-group">
-      <div class="file-group-label">For Cloudflare</div>
-      <div class="file-row">
-        <div class="file-meta">
-          <div class="file-top"><span class="tag tag-cf">Cloudflare</span><span class="filename">worker.js</span></div>
-          <p class="file-desc">Validates submissions and commits them to GitHub.</p>
-        </div>
-        <a class="btn-download" href="worker.js" download="worker.js">Download</a>
-      </div>
-      <div class="file-row">
-        <div class="file-meta">
-          <div class="file-top"><span class="tag tag-cf">Cloudflare</span><span class="filename">wrangler.toml</span></div>
-          <p class="file-desc">Deploy settings, including which protection mode to use.</p>
-        </div>
-        <a class="btn-download" href="wrangler.toml" download="wrangler.toml">Download</a>
-      </div>
-    </div>
-
-    <div class="file-group">
-      <div class="file-group-label">For Claude or another AI agent</div>
-      <div class="file-row">
-        <div class="file-meta">
-          <div class="file-top"><span class="tag tag-claude">Claude / AI</span><span class="filename">CLAUDE.md</span></div>
-          <p class="file-desc">Read automatically by Claude Code, explains what's safe to change.</p>
-        </div>
-        <a class="btn-download" href="CLAUDE.md" download="CLAUDE.md">Download</a>
-      </div>
-      <div class="file-row">
-        <div class="file-meta">
-          <div class="file-top"><span class="tag tag-claude">Claude / AI</span><span class="filename">AGENTS.md</span></div>
-          <p class="file-desc">Same content, the convention other AI coding tools look for.</p>
-        </div>
-        <a class="btn-download" href="AGENTS.md" download="AGENTS.md">Download</a>
-      </div>
-    </div>
-
-    <div class="file-group">
-      <div class="file-group-label">Reference, for you to read</div>
-      <div class="file-row">
-        <div class="file-meta">
-          <div class="file-top"><span class="tag tag-ref">Reference</span><span class="filename">README.md</span></div>
-          <p class="file-desc">Plain-language overview, also covered on the how it works page.</p>
-        </div>
-        <a class="btn-download" href="README.md" download="README.md">Download</a>
-      </div>
-      <div class="file-row">
-        <div class="file-meta">
-          <div class="file-top"><span class="tag tag-ref">Reference</span><span class="filename">SETUP.md</span></div>
-          <p class="file-desc">Full deployment steps, also covered on the how it works page.</p>
-        </div>
-        <a class="btn-download" href="SETUP.md" download="SETUP.md">Download</a>
-      </div>
-    </div>
   </section>
 
 </div>

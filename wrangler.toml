@@ -14,7 +14,7 @@ ALLOWED_ORIGIN = "https://your-github-username.github.io"
 AUTH_MODE = "passphrase"
 
 # Secrets are NOT set here, they go in via `wrangler secret put`, so they
-# never end up committed to git. See SETUP.md.
+# never end up committed to git. See the portal site's Step 3.
 #
 # Always needed:      GITHUB_TOKEN
 # If AUTH_MODE turnstile:   TURNSTILE_SECRET
