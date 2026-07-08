@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How it works, Database-less Site Starter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html">commit<span>.</span>db</a>
+    <div class="tabs">
+      <a href="index.html">Get started</a>
+      <a href="how-it-works.html" class="active">How it works</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">For the curious and the stuck</div>
+    <h1>What's actually happening under the hood.</h1>
+    <p class="lede">None of this is required reading to use the starter kit. It's here for when you want to know why something is shaped the way it is, or when something breaks and you want to know where to look.</p>
+  </header>
+
+  <section>
+    <h2>The trick</h2>
+    <p class="section-sub">How a plain file in a code repository stands in for a database.</p>
+    <p>Normally, a site where visitors can add something and everyone else sees it needs a database, a program built to store information and answer questions about it. Databases need a server running somewhere, and that's a real project on top of building the site.</p>
+    <p>GitHub already keeps a full history of every change to every file in a repository, for free. This starter kit uses that directly: <code>data.json</code> is the actual data, sitting in your repo like any other file. Your page reads it straight from GitHub. When a visitor submits something new, a small program checks it looks reasonable, then commits the change to that file on their behalf.</p>
+    <div class="note">That small program matters because normally only you can edit your own GitHub files. A stranger visiting your site has no permission to do that. The program holds that permission instead, and only runs when someone actually submits something, nothing sits running in the background.</div>
+  </section>
+
+  <section>
+    <h2>The pieces</h2>
+    <p class="section-sub">What each file is, and where it actually goes.</p>
+
+    <p><span class="tag tag-github">GitHub</span> &nbsp;<strong>index.html</strong> and <strong>data.json</strong> get committed to your repository. Together they are the live site, the page and the data it reads.</p>
+    <p><span class="tag tag-cf">Cloudflare</span> &nbsp;<strong>worker.js</strong> and <strong>wrangler.toml</strong> get deployed straight to Cloudflare through a command line tool called Wrangler. Neither needs to live in your GitHub repo at all.</p>
+    <p><span class="tag tag-claude">Claude / AI</span> &nbsp;<strong>CLAUDE.md</strong> and <strong>AGENTS.md</strong> are read by an AI, never deployed anywhere. Claude Code reads <code>CLAUDE.md</code> automatically the moment it's sitting in a project folder, no need to point it there.</p>
+    <p><span class="tag tag-ref">Reference</span> &nbsp;<strong>README.md</strong> and <strong>SETUP.md</strong> exist purely for you to read. Nothing deploys them and nothing consumes them automatically.</p>
+  </section>
+
+  <section>
+    <h2>Setting it up</h2>
+    <p class="section-sub">The full walkthrough. Expand each step as you get to it.</p>
+
+    <details>
+      <summary>1. GitHub repo and Pages</summary>
+      <p>Create a repo if you don't have one for this yet. Then: Settings &gt; Pages &gt; Source &gt; Deploy from branch &gt; <code>main</code> &gt; <code>/ (root)</code>.</p>
+      <p>Commit <code>data.json</code> and <code>index.html</code> to the repo root as-is for now, an AI will fill in the placeholder values inside <code>index.html</code> once it's built your specific version.</p>
+    </details>
+
+    <details>
+      <summary>2. Fine-grained GitHub token</summary>
+      <p>GitHub.com &gt; Settings &gt; Developer settings &gt; Personal access tokens &gt; Fine-grained tokens &gt; Generate new token.</p>
+      <p>Repository access: "Only select repositories", choose this one repo. Permissions: Contents, set to Read and write, nothing else. Copy the token now, GitHub only shows it once.</p>
+      <p>This matters regardless of anything else below: even if this token leaks, it can only touch this one repo, not your whole account.</p>
+    </details>
+
+    <details>
+      <summary>3. Pick a protection mode</summary>
+      <p>Open <code>wrangler.toml</code>, set <code>AUTH_MODE</code> to one of:</p>
+      <p><code>"passphrase"</code>, for a small trusted group, family, dorm, club. Simplest to set up.</p>
+      <p><code>"turnstile"</code>, for a genuinely public site anyone could stumble onto. Needs a free Cloudflare Turnstile site, dash.cloudflare.com &gt; Turnstile &gt; Add site, using your GitHub Pages domain. Copy both the Site Key and Secret Key it gives you.</p>
+    </details>
+
+    <details>
+      <summary>4. Install Wrangler and log in</summary>
+      <pre>npm install -g wrangler
+wrangler login</pre>
+    </details>
+
+    <details>
+      <summary>5. Fill in wrangler.toml and set secrets</summary>
+      <p>Fill in the <code>[vars]</code> values, your GitHub username, repo name, branch, and your Pages URL as <code>ALLOWED_ORIGIN</code>.</p>
+      <p>Then, always:</p>
+      <pre>wrangler secret put GITHUB_TOKEN</pre>
+      <p>If passphrase mode:</p>
+      <pre>wrangler secret put SHARED_PASSPHRASE</pre>
+      <p>If turnstile mode:</p>
+      <pre>wrangler secret put TURNSTILE_SECRET</pre>
+    </details>
+
+    <details>
+      <summary>6. Deploy</summary>
+      <pre>wrangler deploy</pre>
+      <p>This prints a URL like <code>https://site-broker.your-subdomain.workers.dev</code>. Copy it, an AI will need it to finish wiring up <code>index.html</code>.</p>
+    </details>
+
+    <details>
+      <summary>7. Test it</summary>
+      <p>Visit your Pages URL, submit an entry. Check your repo's commit history for a new commit within a few seconds, then refresh, the entry should appear.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>If something breaks</h2>
+    <p class="section-sub">The common ones, and what they actually mean.</p>
+
+    <details>
+      <summary>"Verification mode unknown, cannot submit yet"</summary>
+      <p><code>AUTH_MODE</code> in <code>wrangler.toml</code> is missing, misspelled, or you haven't redeployed since setting it. Check the spelling is exactly <code>turnstile</code> or <code>passphrase</code>, then run <code>wrangler deploy</code> again.</p>
+    </details>
+
+    <details>
+      <summary>"Failed to fetch data file" from the Worker</summary>
+      <p><code>data.json</code> isn't at the path or branch you configured. Double check <code>DATA_FILE_PATH</code> and <code>GITHUB_BRANCH</code> in <code>wrangler.toml</code> match reality, then redeploy.</p>
+    </details>
+
+    <details>
+      <summary>CORS error in the browser console</summary>
+      <p><code>ALLOWED_ORIGIN</code> in <code>wrangler.toml</code> doesn't exactly match your Pages URL, including <code>https://</code> and no trailing slash. Redeploy after fixing it.</p>
+    </details>
+
+    <details>
+      <summary>Submission does nothing (turnstile mode)</summary>
+      <p>Open the browser console. Most often the Turnstile widget hasn't finished its check yet, the token stays empty until its callback fires.</p>
+    </details>
+
+    <details>
+      <summary>A downloaded .command or script file won't open on macOS</summary>
+      <p>That's Gatekeeper, macOS blocking anything downloaded from the internet by default. In Terminal: <code>xattr -d com.apple.quarantine</code> followed by a space, then drag the file in to fill the path, then enter. Followed by <code>chmod +x</code> the same way if it still won't run.</p>
+    </details>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">Ready to build? Back to <a href="index.html">Get started</a>.</div>
+</footer>
+
+</body>
+</html>

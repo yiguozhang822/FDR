@@ -1,0 +1,21 @@
+name = "site-broker"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_OWNER = "your-github-username"
+GITHUB_REPO = "your-repo-name"
+GITHUB_BRANCH = "main"
+DATA_FILE_PATH = "data.json"
+ALLOWED_ORIGIN = "https://your-github-username.github.io"
+
+# "turnstile" for a fully public site, "passphrase" for a small trusted
+# group. See the comment block at the top of worker.js for the reasoning.
+AUTH_MODE = "passphrase"
+
+# Secrets are NOT set here, they go in via `wrangler secret put`, so they
+# never end up committed to git. See SETUP.md.
+#
+# Always needed:      GITHUB_TOKEN
+# If AUTH_MODE turnstile:   TURNSTILE_SECRET
+# If AUTH_MODE passphrase:  SHARED_PASSPHRASE

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database-less Site Starter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html">commit<span>.</span>db</a>
+    <div class="tabs">
+      <a href="index.html" class="active">Get started</a>
+      <a href="how-it-works.html">How it works</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">No database. No server. Just a file.</div>
+    <h1>Build a site that saves and shares information, with nothing to host.</h1>
+    <p class="lede">A guestbook, a tracker, a shared board, anything visitors add to and everyone else sees. This starter kit uses your GitHub repo as the storage, so there's no database to set up.</p>
+  </header>
+
+  <section>
+    <h2>How to use this</h2>
+    <p class="section-sub">Three steps, start to finish.</p>
+    <ol class="steps">
+      <li>
+        <div>
+          <strong>Describe your app.</strong>
+          <p>Fill in the form below, or download the blank template.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Hand it to an AI.</strong>
+          <p>Give your description and the downloaded files to Claude Code, or paste them into a chat.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Publish it.</strong>
+          <p>Follow the setup guide to create the accounts this needs and put it online.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Describe your app</h2>
+    <p class="section-sub">Answer a few questions, get back a description ready to hand to an AI.</p>
+
+    <form id="briefForm" onsubmit="return false;">
+      <label for="appName">App name</label>
+      <input type="text" id="appName" placeholder="e.g. Dorm Laundry Tracker">
+
+      <label for="appDesc">What does it do, in one sentence?</label>
+      <input type="text" id="appDesc" placeholder="e.g. shows which washers and dryers are free right now">
+
+      <label for="tracks">What information does it track?</label>
+      <textarea id="tracks" placeholder="e.g. each entry has a name and a short message"></textarea>
+
+      <fieldset>
+        <legend>How does the data change?</legend>
+        <label class="radio-row">
+          <input type="radio" name="dataChange" value="New entries get added over time and old ones stay, a list that grows (like a guestbook or a leaderboard).">
+          <span>New entries get added over time and old ones stay, a list that grows. Like a guestbook or a leaderboard.</span>
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="dataChange" value="A fixed set of things change status over time, existing entries get updated, nothing new gets added (like a status board or tracker).">
+          <span>A fixed set of things change status over time, existing entries get updated. Like a status board or tracker.</span>
+        </label>
+      </fieldset>
+
+      <label for="submitters">Who can submit new entries or changes?</label>
+      <input type="text" id="submitters" placeholder="e.g. anyone visiting the page">
+
+      <fieldset>
+        <legend>Who should be able to see and use this?</legend>
+        <label class="radio-row">
+          <input type="radio" name="audience" value="public">
+          <span>Anyone on the internet who finds the link.</span>
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="audience" value="private">
+          <span>Only people I share the link and a code with directly.</span>
+        </label>
+      </fieldset>
+      <div id="groupSizeWrap" style="display:none;">
+        <label for="groupSize">Roughly how many people?</label>
+        <input type="text" id="groupSize" placeholder="e.g. 25">
+      </div>
+
+      <label for="limits" class="optional">Any limits or rules?</label>
+      <textarea id="limits" placeholder="e.g. max length on a message, old entries should disappear after a while"></textarea>
+
+      <label for="look" class="optional">What should it look like?</label>
+      <textarea id="look" placeholder="describe the vibe, or leave blank to keep it simple"></textarea>
+
+      <button type="button" class="btn-primary" onclick="generateBrief()">Generate my description</button>
+    </form>
+
+    <div id="outputSection">
+      <label for="briefOutput">Ready to copy or download</label>
+      <textarea id="briefOutput" readonly></textarea>
+      <div class="output-actions">
+        <button type="button" class="btn-secondary" onclick="copyBrief()">Copy to clipboard</button>
+        <button type="button" class="btn-secondary" onclick="downloadBrief()">Download as text file</button>
+        <span class="copy-confirm" id="copyConfirm">Copied.</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Get the files</h2>
+    <p class="section-sub">Grouped by where each one ends up. Download the whole set and keep them in one folder.</p>
+
+    <div class="file-group">
+      <div class="file-group-label">For your GitHub repo</div>
+      <div class="file-row">
+        <div class="file-meta">
+          <div class="file-top"><span class="tag tag-github">GitHub</span><span class="filename">index.html</span></div>
+          <p class="file-desc">The public page visitors see and use.</p>
+        </div>
+        <a class="btn-download" href="template-index.html" download="index.html">Download</a>
+      </div>
+      <div class="file-row">
+        <div class="file-meta">
+          <div class="file-top"><span class="tag tag-github">GitHub</span><span class="filename">data.json</span></div>
+          <p class="file-desc">Where the actual data lives, starts empty.</p>
+        </div>
+        <a class="btn-download" href="data.json" download="data.json">Download</a>
+      </div>
+    </div>
+
+    <div class="file-group">
+      <div class="file-group-label">For Cloudflare</div>
+      <div class="file-row">
+        <div class="file-meta">
+          <div class="file-top"><span class="tag tag-cf">Cloudflare</span><span class="filename">worker.js</span></div>
+          <p class="file-desc">Validates submissions and commits them to GitHub.</p>
+        </div>
+        <a class="btn-download" href="worker.js" download="worker.js">Download</a>
+      </div>
+      <div class="file-row">
+        <div class="file-meta">
+          <div class="file-top"><span class="tag tag-cf">Cloudflare</span><span class="filename">wrangler.toml</span></div>
+          <p class="file-desc">Deploy settings, including which protection mode to use.</p>
+        </div>
+        <a class="btn-download" href="wrangler.toml" download="wrangler.toml">Download</a>
+      </div>
+    </div>
+
+    <div class="file-group">
+      <div class="file-group-label">For Claude or another AI agent</div>
+      <div class="file-row">
+        <div class="file-meta">
+          <div class="file-top"><span class="tag tag-claude">Claude / AI</span><span class="filename">CLAUDE.md</span></div>
+          <p class="file-desc">Read automatically by Claude Code, explains what's safe to change.</p>
+        </div>
+        <a class="btn-download" href="CLAUDE.md" download="CLAUDE.md">Download</a>
+      </div>
+      <div class="file-row">
+        <div class="file-meta">
+          <div class="file-top"><span class="tag tag-claude">Claude / AI</span><span class="filename">AGENTS.md</span></div>
+          <p class="file-desc">Same content, the convention other AI coding tools look for.</p>
+        </div>
+        <a class="btn-download" href="AGENTS.md" download="AGENTS.md">Download</a>
+      </div>
+      <div class="file-row">
+        <div class="file-meta">
+          <div class="file-top"><span class="tag tag-claude">Claude / AI</span><span class="filename">PROMPT-TEMPLATE.md</span></div>
+          <p class="file-desc">The blank version of the form above, if you'd rather fill it in by hand.</p>
+        </div>
+        <a class="btn-download" href="PROMPT-TEMPLATE.md" download="PROMPT-TEMPLATE.md">Download</a>
+      </div>
+    </div>
+
+    <div class="file-group">
+      <div class="file-group-label">Reference, for you to read</div>
+      <div class="file-row">
+        <div class="file-meta">
+          <div class="file-top"><span class="tag tag-ref">Reference</span><span class="filename">README.md</span></div>
+          <p class="file-desc">Plain-language overview, also covered on the how it works page.</p>
+        </div>
+        <a class="btn-download" href="README.md" download="README.md">Download</a>
+      </div>
+      <div class="file-row">
+        <div class="file-meta">
+          <div class="file-top"><span class="tag tag-ref">Reference</span><span class="filename">SETUP.md</span></div>
+          <p class="file-desc">Full deployment steps, also covered on the how it works page.</p>
+        </div>
+        <a class="btn-download" href="SETUP.md" download="SETUP.md">Download</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">Want the details behind how this actually works? See <a href="how-it-works.html">How it works</a>.</div>
+</footer>
+
+<script>
+  document.querySelectorAll('input[name="audience"]').forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      var isPrivate = document.querySelector('input[name="audience"]:checked').value === 'private';
+      document.getElementById('groupSizeWrap').style.display = isPrivate ? 'block' : 'none';
+    });
+  });
+
+  function generateBrief() {
+    var appName = document.getElementById('appName').value.trim() || '[app name]';
+    var appDesc = document.getElementById('appDesc').value.trim() || '[one sentence description]';
+    var tracks = document.getElementById('tracks').value.trim() || '[what it tracks]';
+
+    var dataChangeEl = document.querySelector('input[name="dataChange"]:checked');
+    var dataChangeText = dataChangeEl ? dataChangeEl.value : '[not specified]';
+
+    var submitters = document.getElementById('submitters').value.trim() || '[who can submit]';
+
+    var audienceEl = document.querySelector('input[name="audience"]:checked');
+    var audienceText;
+    if (audienceEl && audienceEl.value === 'public') {
+      audienceText = 'Anyone on the internet who finds the link.';
+    } else if (audienceEl && audienceEl.value === 'private') {
+      var count = document.getElementById('groupSize').value.trim() || '[how many]';
+      audienceText = 'Only people I share the link and a code with directly, roughly ' + count + ' people.';
+    } else {
+      audienceText = '[not specified]';
+    }
+
+    var limits = document.getElementById('limits').value.trim() || 'None specified.';
+    var look = document.getElementById('look').value.trim() || 'Keep it simple, similar to the existing template.';
+
+    var brief = 'I want to build ' + appName + ', ' + appDesc + '.\n\n' +
+      'What it tracks: ' + tracks + '\n\n' +
+      'How the data changes: ' + dataChangeText + '\n\n' +
+      'Who can submit new entries or changes: ' + submitters + '\n\n' +
+      'Who should be able to see and use this: ' + audienceText + '\n\n' +
+      'Any limits or rules: ' + limits + '\n\n' +
+      'What it should look like: ' + look;
+
+    document.getElementById('briefOutput').value = brief;
+    document.getElementById('outputSection').style.display = 'block';
+    document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function copyBrief() {
+    var text = document.getElementById('briefOutput').value;
+    navigator.clipboard.writeText(text).then(function () {
+      var c = document.getElementById('copyConfirm');
+      c.style.display = 'inline';
+      setTimeout(function () { c.style.display = 'none'; }, 2000);
+    });
+  }
+
+  function downloadBrief() {
+    var text = document.getElementById('briefOutput').value;
+    var blob = new Blob([text], { type: 'text/plain' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'my-app-brief.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+
+</body>
+</html>

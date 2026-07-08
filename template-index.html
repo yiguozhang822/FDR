@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Guestbook</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 500px; margin: 40px auto; padding: 0 16px; }
+  textarea, input { width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 8px; font: inherit; }
+  button { padding: 8px 16px; font: inherit; cursor: pointer; }
+  #entries { list-style: none; padding: 0; }
+  #entries li { border-bottom: 1px solid #ddd; padding: 8px 0; }
+  #status { margin-top: 8px; font-size: 0.9em; }
+</style>
+</head>
+<body>
+
+<h1>Guestbook</h1>
+
+<form id="guestbook-form">
+  <input id="name" placeholder="Your name" maxlength="50" required>
+  <textarea id="message" placeholder="Leave a message" maxlength="300" required rows="3"></textarea>
+
+  <!-- Exactly one of these two is shown, decided at runtime by asking
+       the Worker which AUTH_MODE it's configured for. Never hardcode
+       both branches as simultaneously visible. -->
+  <div id="turnstile-widget" class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-callback="onTurnstileSuccess" style="display:none;"></div>
+  <input id="passphrase-input" type="password" placeholder="Shared code" style="display:none;">
+
+  <button type="submit">Submit</button>
+  <div id="status"></div>
+</form>
+
+<h2>Messages</h2>
+<ul id="entries"></ul>
+
+<script>
+  // Fill these in with your own values.
+  const WORKER_URL = "https://YOUR-WORKER-SUBDOMAIN.workers.dev";
+  const GITHUB_OWNER = "your-github-username";
+  const GITHUB_REPO = "your-repo-name";
+  const GITHUB_BRANCH = "main";
+  const DATA_FILE_PATH = "data.json";
+
+  // Not hardcoded, this comes from the Worker on load so it can never
+  // drift out of sync with the server's actual AUTH_MODE.
+  let authMode = null;
+  let turnstileToken = null;
+
+  function onTurnstileSuccess(token) {
+    turnstileToken = token;
+  }
+
+  async function detectAuthMode() {
+    try {
+      const res = await fetch(WORKER_URL);
+      const data = await res.json();
+      authMode = data.authMode;
+    } catch (err) {
+      document.getElementById("status").textContent =
+        "Could not reach the server to check verification mode.";
+      return;
+    }
+
+    if (authMode === "turnstile") {
+      document.getElementById("turnstile-widget").style.display = "";
+    } else if (authMode === "passphrase") {
+      document.getElementById("passphrase-input").style.display = "";
+    } else {
+      document.getElementById("status").textContent =
+        "Server has no valid AUTH_MODE configured, submissions will be rejected.";
+    }
+  }
+
+  async function loadEntries() {
+    const list = document.getElementById("entries");
+    try {
+      const url = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${DATA_FILE_PATH}?t=${Date.now()}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      list.innerHTML = "";
+      data.entries.slice().reverse().forEach((entry) => {
+        const li = document.createElement("li");
+        const nameEl = document.createElement("strong");
+        nameEl.textContent = entry.name; // textContent, never innerHTML, entry.name is user submitted
+        const msgEl = document.createElement("div");
+        msgEl.textContent = entry.message; // same reason
+        li.appendChild(nameEl);
+        li.appendChild(msgEl);
+        list.appendChild(li);
+      });
+    } catch (err) {
+      list.innerHTML = "<li>Could not load messages right now.</li>";
+    }
+  }
+
+  document.getElementById("guestbook-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = document.getElementById("status");
+
+    const payload = {
+      name: document.getElementById("name").value,
+      message: document.getElementById("message").value,
+    };
+
+    if (authMode === "turnstile") {
+      if (!turnstileToken) {
+        status.textContent = "Please complete the verification checkbox.";
+        return;
+      }
+      payload.turnstileToken = turnstileToken;
+    } else if (authMode === "passphrase") {
+      payload.passphrase = document.getElementById("passphrase-input").value;
+      if (!payload.passphrase) {
+        status.textContent = "Please enter the shared code.";
+        return;
+      }
+    } else {
+      status.textContent = "Verification mode unknown, cannot submit yet.";
+      return;
+    }
+
+    status.textContent = "Submitting...";
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        status.textContent = "Posted. It may take a few seconds to appear below.";
+        document.getElementById("guestbook-form").reset();
+        turnstileToken = null;
+        setTimeout(loadEntries, 4000);
+      } else {
+        status.textContent = "Error: " + (result.error || "submission failed");
+      }
+    } catch (err) {
+      status.textContent = "Network error, please try again.";
+    }
+  });
+
+  detectAuthMode();
+  loadEntries();
+</script>
+
+</body>
+</html>

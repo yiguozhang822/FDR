@@ -1,0 +1,4 @@
+{
+  "_schema": "entries is a list of guestbook messages. Each has name (string, max 50 chars), message (string, max 300 chars), and timestamp (ISO 8601, set by the server, not the client). New entries are added only through the Cloudflare Worker broker, which validates and commits them. Do not hand edit this file while the site is live, a manual edit racing against the broker's commit can conflict.",
+  "entries": []
+}
